@@ -224,23 +224,23 @@ def build_bigquery_property_graph_ddl(project_id: str, dataset_id: str = "chai_a
     """
     ddl = f"""CREATE OR REPLACE PROPERTY GRAPH `{project_id}.{dataset_id}.chai_supply_chain_graph`
   NODE TABLES (
-    `{project_id}.{dataset_id}.suppliers`
+    `{project_id}.{dataset_id}.suppliers` AS suppliers
       KEY (supplier_id)
       LABEL Supplier PROPERTIES (supplier_id, supplier_name, origin_region, shipment_status),
-    `{project_id}.{dataset_id}.stores`
+    `{project_id}.{dataset_id}.stores` AS stores
       KEY (store_id)
       LABEL Store PROPERTIES (store_id, store_name, city, manager_email),
-    `{project_id}.{dataset_id}.customers`
+    `{project_id}.{dataset_id}.customers` AS customers
       KEY (customer_id)
       LABEL Customer PROPERTIES (customer_id, loyalty_tier)
   )
   EDGE TABLES (
-    `{project_id}.{dataset_id}.tea_inventory`
+    `{project_id}.{dataset_id}.tea_inventory` AS tea_inventory
       KEY (store_id, sku_id)
       SOURCE KEY (supplier_id) REFERENCES suppliers (supplier_id)
       DESTINATION KEY (store_id) REFERENCES stores (store_id)
       LABEL SUPPLIES_STORE_SKU PROPERTIES (sku_id, item_name, stock_on_hand, reorder_threshold),
-    `{project_id}.{dataset_id}.orders`
+    `{project_id}.{dataset_id}.orders` AS orders
       KEY (order_id)
       SOURCE KEY (customer_id) REFERENCES customers (customer_id)
       DESTINATION KEY (store_id) REFERENCES stores (store_id)

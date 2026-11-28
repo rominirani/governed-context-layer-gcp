@@ -22,7 +22,7 @@ sources:
 authServices:
   chai-google-iap-oidc:
     kind: google
-    clientId: "https://pulse.chaiandco.in"
+    clientId: "${GOOGLE_OIDC_CLIENT_ID:https://pulse.chaiandco.in}"
 
 tools:
   get_store_net_revenue_summary:
@@ -172,10 +172,10 @@ tools:
         description: "Verified OIDC email injected by MCP Toolbox from the caller's IAP token."
     statement: |
       INSERT INTO restock_requests (store_id, sku_id, requested_quantity, requested_by)
-      SELECT $1, $2, $3, $4
+      SELECT $1::text, $2::text, $3::numeric, $4::text
       FROM stores s
-      WHERE s.store_id = $1
-        AND (LOWER(s.manager_email) = LOWER($4) OR LOWER($4) = 'hq-ops@chaiandco.in')
+      WHERE s.store_id = $1::text
+        AND (LOWER(s.manager_email) = LOWER($4::text) OR LOWER($4::text) = 'hq-ops@chaiandco.in')
       RETURNING request_id, store_id, sku_id, requested_quantity, requested_by, created_at;
 
 toolsets:

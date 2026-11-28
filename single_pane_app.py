@@ -54,9 +54,51 @@ def call_mcp_tool(tool_name: str, arguments: dict[str, Any]) -> list[dict[str, A
 
 
 def sanitize_delivery_note(raw_note: str) -> str:
-    """Screen free-text `delivery_note` via Google Cloud Model Armor + Sensitive Data Protection."""
-    verdict = GATEWAY.model_armor.sanitize_free_text_db_field(raw_note)
-    return verdict.sanitized_text
+    """Screen free-text `delivery_note` via Google Cloud Model Armor + Cloud DLP (with local fallback)."""
+    project = os.environ.get("GOOGLE_CLOUD_PROJECT")
+    location = os.environ.get("MODEL_ARMOR_LOCATION", "us-central1")
+    template = os.environ.get("MODEL_ARMOR_TEMPLATE", "chai-and-co-armor")
+    cleaned = raw_note
+
+    if project and os.environ.get("ENABLE_LIVE_MODEL_ARMOR", "true").lower() == "true":
+        try:
+            import google.auth
+            import google.auth.transport.requests
+
+            creds, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
+            creds.refresh(google.auth.transport.requests.Request())
+            url = (
+                f"https://modelarmor.{location}.rep.googleapis.com/v1/"
+                f"projects/{project}/locations/{location}/templates/{template}:sanitizeModelResponse"
+            )
+            resp = httpx.post(
+                url,
+                json={"modelResponseData": {"text": raw_note}},
+                headers={"Authorization": f"Bearer {creds.token}"},
+                timeout=5.0,
+            )
+            resp.raise_for_status()
+            filters = resp.json().get("sanitizationResult", {}).get("filterResults", {})
+            deid_text = (
+                filters.get("sdp", {})
+                .get("sdpFilterResult", {})
+                .get("deidentifyResult", {})
+                .get("data", {})
+                .get("text")
+            )
+            if deid_text:
+                cleaned = deid_text
+            pi_match = (
+                filters.get("pi_and_jailbreak", {})
+                .get("piAndJailbreakFilterResult", {})
+                .get("matchState")
+            )
+            if pi_match == "MATCH_FOUND":
+                cleaned = GATEWAY.model_armor.sanitize_free_text_db_field(cleaned).sanitized_text
+        except Exception:
+            pass
+
+    return GATEWAY.model_armor.sanitize_free_text_db_field(cleaned).sanitized_text
 
 
 @app.middleware("http")
