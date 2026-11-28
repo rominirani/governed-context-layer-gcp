@@ -1,6 +1,6 @@
 # Governed Context Layer on Google Cloud (`governed-context-layer-gcp`)
 
-Companion codebase for the 2-part tutorial series **"Building a Governed Context Layer for AI Apps on Google Cloud: Cloud SQL for PostgreSQL, Knowledge Catalog, MCP Toolbox for Databases & Model Armor"** (inspired by Rod Johnson's article *[Vibe Coding, Meet Reality](https://medium.com/@springrod/vibe-coding-meet-reality-0fb1e4e04053)*).
+Companion codebase for the multi-part tutorial series **"Building a Governed Context Layer for AI Apps on Google Cloud"** (inspired by Rod Johnson's article *[Vibe Coding, Meet Reality](https://medium.com/@springrod/vibe-coding-meet-reality-0fb1e4e04053)*).
 
 This repository demonstrates how to build a **3-Layer Governed Semantic, Security & Operational Context Architecture** on Google Cloud for **Chai & Co.** (an Indian Tea Shop franchise operating across **Mumbai**, **Bengaluru**, and **Delhi**) so developers and domain experts can rapidly generate "Single Pane of Glass" dashboards and AI agents without leaking customer PII or hallucinating business metrics.
 
@@ -56,10 +56,10 @@ flowchart TD
 | File | Purpose |
 | :--- | :--- |
 | [`sql/01_schema_and_seed.sql`](./sql/01_schema_and_seed.sql) | Cloud SQL for PostgreSQL schema & seed data for *Chai & Co.* (`stores`, `customers`, `orders`, `suppliers`, `tea_inventory`, `restock_requests`). |
-| [`tools.yaml`](./tools.yaml) | Declarative **MCP Toolbox for Databases** configuration (`cloud-sql-postgres` + `google-oidc` `authServices`) exposing governed, parameterized, PII-masked SQL tools. |
+| [`tools.yaml`](./tools.yaml) | Declarative **MCP Toolbox for Databases** configuration (`cloud-sql-postgres` + `kind: google` OIDC `authServices`) exposing governed, parameterized, PII-masked SQL tools. |
 | [`antigravity_mcp_config.json`](./antigravity_mcp_config.json) | Sample MCP configuration for Google Antigravity (`~/.gemini/config/mcp_config.json`) wiring up `datacloud_knowledge_catalog_remote` and `mcp-toolbox-for-databases`. |
-| [`single_pane_app.py`](./single_pane_app.py) | FastAPI **Single Pane of Glass** dashboard (`Morning Franchise Pulse`) with zero database drivers/SQL + `verify_no_direct_db_access()` AST static boundary verifier. |
-| [`context_layer_gateway.py`](./context_layer_gateway.py) | Python gateway implementing Part 2 enterprise guardrails: **Model Armor + Cloud DLP** (`ModelArmorGuard`), **OIDC row-level auth**, **Agent Registry verification**, **Multi-Hop Supply Chain traversal**, and **Cloud Armor rate limiting** (`EdgeRateLimiter`). |
+| [`single_pane_app.py`](./single_pane_app.py) | FastAPI **Single Pane of Glass** dashboard (`Morning Franchise Pulse`) with zero database drivers/SQL, live **Model Armor + Cloud DLP** free-text sanitization, and `verify_no_direct_db_access()` AST verifier. |
+| [`context_layer_gateway.py`](./context_layer_gateway.py) | Python reference gateway and local fallback for Parts 2–4 guardrails: **Model Armor + Cloud DLP**, **OIDC row-level auth**, **Agent Registry verification**, **Multi-Hop Supply Chain traversal**, and **Cloud Armor rate limiting**. |
 | [`knowledge_catalog_setup.py`](./knowledge_catalog_setup.py) | Reference helper for **Google Cloud Knowledge Catalog** (`lookup_context` YAML and **BigQuery Property Graph `CREATE PROPERTY GRAPH` & ISO GQL** DDL). |
 | [`test_context_layer_blog.py`](./test_context_layer_blog.py) | Automated 11-test verification suite covering naive vs. governed queries and all 5 real-world production gaps. |
 
